@@ -1,0 +1,15 @@
+{
+  "name": "Nexus Advanced Dashboard",
+  "short_name": "NexusOS",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0e14",
+  "theme_color": "#00d2ff",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

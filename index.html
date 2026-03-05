@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Advanced OS</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00d2ff">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --secondary: #9d50bb;
+            --bg: #0b0e14;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --sidebar-wide: 260px;
+            --sidebar-narrow: 80px;
+            --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, #1a1a2e, #0b0e14);
+            color: #e0e0e0;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: var(--sidebar-wide) 1fr;
+            grid-template-areas: "sidebar main";
+            transition: var(--transition);
+        }
+
+        body.collapsed {
+            grid-template-columns: var(--sidebar-narrow) 1fr;
+        }
+
+        /* --- Sidebar --- */
+        #sidebar {
+            grid-area: sidebar;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            overflow: hidden;
+            z-index: 100;
+        }
+
+        .brand {
+            padding: 0 25px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .nav-link {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: var(--transition);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(0, 210, 255, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-link i { font-size: 1.25rem; width: 25px; text-align: center; }
+
+        /* --- Main Content --- */
+        main {
+            grid-area: main;
+            padding: 40px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .date-display { font-size: 0.9rem; color: #64748b; }
+
+        /* --- Dashboard Grid --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        h3 { margin-bottom: 20px; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+
+        /* --- Tools: Pomodoro --- */
+        .timer-circle {
+            width: 150px; height: 150px;
+            border-radius: 50%;
+            border: 4px solid var(--glass-border);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            border-top-color: var(--primary);
+            transition: 0.3s;
+        }
+
+        /* --- Tools: Dropdowns --- */
+        .custom-select {
+            width: 100%;
+            background: #1e293b;
+            color: white;
+            border: 1px solid var(--glass-border);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        /* --- Interactive Progress --- */
+        .progress-bar {
+            height: 8px;
+            background: #1e293b;
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 65%;
+            transition: width 1s ease-in-out;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            background: var(--primary);
+            color: #0b0e14;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+        }
+
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 210, 255, 0.3); }
+
+        /* --- Hide labels when collapsed --- */
+        body.collapsed .nav-text, body.collapsed .brand span {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            body { grid-template-columns: 1fr; grid-template-areas: "main"; }
+            #sidebar { position: fixed; left: -100%; height: 100%; }
+            body.show-sidebar #sidebar { left: 0; width: var(--sidebar-wide); }
+        }
+    </style>
+</head>
+<body>
+
+    <aside id="sidebar">
+        <div class="brand">
+            <i class="fas fa-atom"></i> <span>NEXUS OS</span>
+        </div>
+        
+        <nav>
+            <div class="nav-link active" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i> <span class="nav-text">Toggle Menu</span>
+            </div>
+            <a href="#" class="nav-link"><i class="fas fa-chart-pie"></i> <span class="nav-text">Overview</span></a>
+            <a href="#" class="nav-link"><i class="fas fa-brain"></i> <span class="nav-text">Growth Lab</span></a>
+            <a href="#" class="nav-link"><i class="fas fa-rocket"></i> <span class="nav-text">Projects</span></a>
+            <a href="#" class="nav-link"><i class="fas fa-gear"></i> <span class="nav-text">Settings</span></a>
+        </nav>
+    </aside>
+
+    <main id="main">
+        <div class="header-row">
+            <div>
+                <h1 id="greet">System Active</h1>
+                <p class="date-display" id="date">March 5, 2026</p>
+            </div>
+            <div class="card" style="padding: 10px 20px; margin: 0; border-radius: 30px;">
+                <i class="fas fa-bolt" style="color: gold;"></i> Streak: 12 Days
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3><i class="fas fa-stopwatch"></i> Neural Focus</h3>
+                <select class="custom-select" id="timerType">
+                    <option value="1500">Pomodoro (25m)</option>
+                    <option value="3000">Deep Work (50m)</option>
+                    <option value="300">Short Break (5m)</option>
+                </select>
+                <div class="timer-circle" id="timerDisplay">25:00</div>
+                <button class="btn" id="timerBtn" onclick="handleTimer()">INITIALIZE</button>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-signal"></i> Capacity</h3>
+                <div style="margin-bottom: 20px;">
+                    <div style="display:flex; justify-content:space-between; font-size: 0.8rem;">
+                        <span>Mental Energy</span><span>82%</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 82%;"></div></div>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <div style="display:flex; justify-content:space-between; font-size: 0.8rem;">
+                        <span>Project Completion</span><span>45%</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 45%; background: var(--secondary);"></div></div>
+                </div>
+                <select class="custom-select">
+                    <option>View: Weekly Analytics</option>
+                    <option>View: Monthly Trends</option>
+                </select>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-feather"></i> Quick Capture</h3>
+                <textarea class="custom-select" style="height: 100px; resize: none;" placeholder="Log a thought or learning point..."></textarea>
+                <button class="btn" style="background: var(--secondary); color: white;">SAVE TO KNOWLEDGE BASE</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- Sidebar Logic ---
+        function toggleSidebar() {
+            document.body.classList.toggle('collapsed');
+        }
+
+        // --- Advanced Timer Logic ---
+        let timer;
+        let timeLeft = 1500;
+        let isRunning = false;
+
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerBtn = document.getElementById('timerBtn');
+        const timerType = document.getElementById('timerType');
+
+        timerType.addEventListener('change', (e) => {
+            timeLeft = parseInt(e.target.value);
+            updateDisplay();
+            stopTimer();
+        });
+
+        function updateDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            timerDisplay.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function handleTimer() {
+            if (isRunning) {
+                stopTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            isRunning = true;
+            timerBtn.textContent = "ABORT SESSION";
+            timerBtn.style.background = "#ff4757";
+            timer = setInterval(() => {
+                timeLeft--;
+                updateDisplay();
+                if (timeLeft <= 0) {
+                    stopTimer();
+                    alert("Focus session complete. System cooling down.");
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timer);
+            isRunning = false;
+            timerBtn.textContent = "INITIALIZE";
+            timerBtn.style.background = "var(--primary)";
+        }
+
+        // --- Initialization ---
+        document.getElementById('date').textContent = new Date().toLocaleDateString('en-US', { 
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+        });
+
+        // Service Worker Registration for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => console.log("SW Load Failed", err));
+        }
+    </script>
+</body>
+</html>
