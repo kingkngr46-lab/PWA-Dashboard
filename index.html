@@ -2,329 +2,315 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nexus Advanced OS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nexus Zenith: Serene Pro</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#00d2ff">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
     <style>
         :root {
-            --primary: #00d2ff;
-            --secondary: #9d50bb;
-            --bg: #0b0e14;
-            --glass: rgba(255, 255, 255, 0.05);
-            --glass-border: rgba(255, 255, 255, 0.1);
-            --sidebar-wide: 260px;
-            --sidebar-narrow: 80px;
-            --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --primary: #81e6d9; /* Soothing Mint */
+            --secondary: #90cdf4; /* Soft Sky */
+            --accent: #718096; /* Slate */
+            --bg: #0a0f18; /* Deep Obsidian */
+            --glass: rgba(15, 23, 42, 0.8);
+            --border: rgba(255, 255, 255, 0.1);
+            --gap: 20px;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; cursor: default; }
 
         body {
-            font-family: 'Inter', -apple-system, sans-serif;
-            background: radial-gradient(circle at top right, #1a1a2e, #0b0e14);
-            color: #e0e0e0;
+            background: var(--bg);
+            color: #e2e8f0;
             height: 100vh;
-            display: grid;
-            grid-template-columns: var(--sidebar-wide) 1fr;
-            grid-template-areas: "sidebar main";
-            transition: var(--transition);
-        }
-
-        body.collapsed {
-            grid-template-columns: var(--sidebar-narrow) 1fr;
-        }
-
-        /* --- Sidebar --- */
-        #sidebar {
-            grid-area: sidebar;
-            background: var(--glass);
-            backdrop-filter: blur(20px);
-            border-right: 1px solid var(--glass-border);
-            display: flex;
-            flex-direction: column;
-            padding: 20px 0;
             overflow: hidden;
-            z-index: 100;
-        }
-
-        .brand {
-            padding: 0 25px 30px;
             display: flex;
+            justify-content: center;
             align-items: center;
-            gap: 15px;
-            font-weight: 800;
-            font-size: 1.2rem;
-            color: var(--primary);
         }
 
-        .nav-link {
-            padding: 15px 25px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            cursor: pointer;
-            color: #94a3b8;
-            transition: var(--transition);
-            text-decoration: none;
-            white-space: nowrap;
+        #canvas-bg { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0.3; }
+
+        /* --- Master Grid Orientation --- */
+        .master-shell {
+            width: 94vw;
+            height: 92vh;
+            display: grid;
+            grid-template-columns: 280px 1fr 300px;
+            grid-template-rows: auto 1fr auto;
+            gap: var(--gap);
         }
 
-        .nav-link:hover, .nav-link.active {
-            background: rgba(0, 210, 255, 0.1);
-            color: var(--primary);
-        }
-
-        .nav-link i { font-size: 1.25rem; width: 25px; text-align: center; }
-
-        /* --- Main Content --- */
-        main {
-            grid-area: main;
-            padding: 40px;
-            overflow-y: auto;
-            position: relative;
-        }
-
-        .header-row {
+        /* --- Environmental Header Widget --- */
+        .header-widget {
+            grid-column: 1 / 4;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 40px;
+            backdrop-filter: blur(10px);
         }
 
-        .date-display { font-size: 0.9rem; color: #64748b; }
+        .env-data { display: flex; align-items: center; gap: 30px; }
+        .clock-box { font-family: 'JetBrains Mono'; font-size: 2.5rem; font-weight: 500; color: #fff; }
+        .date-box { border-left: 1px solid var(--border); padding-left: 30px; line-height: 1.2; }
+        .weather-box { display: flex; align-items: center; gap: 15px; color: var(--secondary); font-family: 'JetBrains Mono'; }
 
-        /* --- Dashboard Grid --- */
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 25px;
-        }
+        #typewriter { font-family: 'JetBrains Mono'; font-size: 1.1rem; color: var(--primary); font-weight: 700; }
 
-        .card {
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
-            padding: 25px;
-            position: relative;
+        /* --- Content Layout --- */
+        .widget { 
+            background: var(--glass); 
+            border: 1px solid var(--border); 
+            border-radius: 24px; 
+            padding: 24px; 
+            backdrop-filter: blur(20px); 
             overflow: hidden;
         }
 
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 4px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        .news-column { display: flex; flex-direction: column; }
+        .waterfall-flow { animation: flowDown 45s linear infinite; }
+        .news-card {
+            padding: 12px; border-radius: 12px; margin-bottom: 12px;
+            background: rgba(255,255,255,0.02); font-size: 0.75rem; color: var(--accent);
         }
 
-        h3 { margin-bottom: 20px; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+        @keyframes flowDown { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 
-        /* --- Tools: Pomodoro --- */
-        .timer-circle {
-            width: 150px; height: 150px;
-            border-radius: 50%;
-            border: 4px solid var(--glass-border);
-            margin: 0 auto 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-            font-weight: bold;
-            border-top-color: var(--primary);
-            transition: 0.3s;
+        /* --- Goal Engine --- */
+        .goals-widget { display: flex; flex-direction: column; }
+        .goal-row {
+            display: flex; align-items: center; padding: 16px;
+            border-radius: 15px; margin-bottom: 10px;
+            background: rgba(255,255,255,0.03); transition: 0.2s;
+        }
+        .goal-row:hover { background: rgba(255,255,255,0.06); }
+        .goal-text { flex: 1; font-size: 0.9rem; font-weight: 500; }
+        .goal-text.done { opacity: 0.3; text-decoration: line-through; }
+        
+        /* Logic: Automatic 48px Link Buffer */
+        .link-buffer { width: 48px; display: inline-block; }
+
+        .btn-action {
+            padding: 6px 14px; border-radius: 8px; font-family: 'JetBrains Mono';
+            font-size: 0.7rem; background: var(--primary); color: #0f172a;
+            font-weight: 700; text-decoration: none;
         }
 
-        /* --- Tools: Dropdowns --- */
-        .custom-select {
-            width: 100%;
-            background: #1e293b;
-            color: white;
-            border: 1px solid var(--glass-border);
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            outline: none;
+        /* --- Input Bar --- */
+        .input-bar { display: flex; gap: 12px; margin-top: auto; padding-top: 20px; }
+        input { 
+            flex: 1; background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+            padding: 14px; border-radius: 12px; color: #fff; outline: none;
+        }
+        .add-trigger { 
+            background: var(--secondary); border: none; width: 50px; 
+            border-radius: 12px; color: #fff; font-size: 1.2rem; cursor: pointer;
         }
 
-        /* --- Interactive Progress --- */
-        .progress-bar {
-            height: 8px;
-            background: #1e293b;
-            border-radius: 4px;
-            margin: 10px 0;
-            overflow: hidden;
+        /* --- System Analytics --- */
+        .pomo-circle {
+            width: 140px; height: 140px; border: 2px solid var(--primary); border-radius: 50%;
+            margin: 20px auto; display: flex; align-items: center; justify-content: center;
+            font-family: 'JetBrains Mono'; font-size: 1.8rem; color: #fff;
         }
 
-        .progress-fill {
-            height: 100%;
-            background: var(--primary);
-            width: 65%;
-            transition: width 1s ease-in-out;
-        }
-
-        /* --- Buttons --- */
-        .btn {
-            background: var(--primary);
-            color: #0b0e14;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 10px;
-            font-weight: bold;
-            cursor: pointer;
-            width: 100%;
-            transition: 0.2s;
-        }
-
-        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 210, 255, 0.3); }
-
-        /* --- Hide labels when collapsed --- */
-        body.collapsed .nav-text, body.collapsed .brand span {
-            display: none;
-        }
-
-        @media (max-width: 768px) {
-            body { grid-template-columns: 1fr; grid-template-areas: "main"; }
-            #sidebar { position: fixed; left: -100%; height: 100%; }
-            body.show-sidebar #sidebar { left: 0; width: var(--sidebar-wide); }
+        @media (max-width: 1100px) {
+            .master-shell { grid-template-columns: 1fr; overflow-y: auto; height: auto; }
+            .news-column, .system-column { display: none; }
         }
     </style>
 </head>
 <body>
 
-    <aside id="sidebar">
-        <div class="brand">
-            <i class="fas fa-atom"></i> <span>NEXUS OS</span>
-        </div>
-        
-        <nav>
-            <div class="nav-link active" onclick="toggleSidebar()">
-                <i class="fas fa-bars"></i> <span class="nav-text">Toggle Menu</span>
-            </div>
-            <a href="#" class="nav-link"><i class="fas fa-chart-pie"></i> <span class="nav-text">Overview</span></a>
-            <a href="#" class="nav-link"><i class="fas fa-brain"></i> <span class="nav-text">Growth Lab</span></a>
-            <a href="#" class="nav-link"><i class="fas fa-rocket"></i> <span class="nav-text">Projects</span></a>
-            <a href="#" class="nav-link"><i class="fas fa-gear"></i> <span class="nav-text">Settings</span></a>
-        </nav>
-    </aside>
+    <canvas id="canvas-bg"></canvas>
 
-    <main id="main">
-        <div class="header-row">
-            <div>
-                <h1 id="greet">System Active</h1>
-                <p class="date-display" id="date">March 5, 2026</p>
-            </div>
-            <div class="card" style="padding: 10px 20px; margin: 0; border-radius: 30px;">
-                <i class="fas fa-bolt" style="color: gold;"></i> Streak: 12 Days
-            </div>
-        </div>
-
-        <div class="grid">
-            <div class="card">
-                <h3><i class="fas fa-stopwatch"></i> Neural Focus</h3>
-                <select class="custom-select" id="timerType">
-                    <option value="1500">Pomodoro (25m)</option>
-                    <option value="3000">Deep Work (50m)</option>
-                    <option value="300">Short Break (5m)</option>
-                </select>
-                <div class="timer-circle" id="timerDisplay">25:00</div>
-                <button class="btn" id="timerBtn" onclick="handleTimer()">INITIALIZE</button>
-            </div>
-
-            <div class="card">
-                <h3><i class="fas fa-signal"></i> Capacity</h3>
-                <div style="margin-bottom: 20px;">
-                    <div style="display:flex; justify-content:space-between; font-size: 0.8rem;">
-                        <span>Mental Energy</span><span>82%</span>
-                    </div>
-                    <div class="progress-bar"><div class="progress-fill" style="width: 82%;"></div></div>
+    <div class="master-shell">
+        <header class="header-widget">
+            <div class="env-data">
+                <div class="clock-box" id="main-clock">00:00:00</div>
+                <div class="date-box">
+                    <div id="day-string" style="font-weight: 700; color: var(--primary); font-size: 0.8rem;">MONDAY</div>
+                    <div id="date-string" style="font-size: 0.7rem; opacity: 0.6;">MARCH 06, 2026</div>
                 </div>
-                <div style="margin-bottom: 20px;">
-                    <div style="display:flex; justify-content:space-between; font-size: 0.8rem;">
-                        <span>Project Completion</span><span>45%</span>
+                <div class="weather-box">
+                    <i class="fas fa-cloud-sun"></i>
+                    <div>
+                        <div id="temp" style="font-weight: 700; font-size: 1rem;">24°C</div>
+                        <div id="location" style="font-size: 0.6rem; opacity: 0.6; letter-spacing: 1px;">SILICON_VALLEY</div>
                     </div>
-                    <div class="progress-bar"><div class="progress-fill" style="width: 45%; background: var(--secondary);"></div></div>
                 </div>
-                <select class="custom-select">
-                    <option>View: Weekly Analytics</option>
-                    <option>View: Monthly Trends</option>
-                </select>
+            </div>
+            <div class="user-greeting">
+                <div id="typewriter">...</div>
+                <div style="font-size: 0.6rem; opacity: 0.3; text-align: right; letter-spacing: 2px;">SECURE_UPLINK_STABLE</div>
+            </div>
+        </header>
+
+        <aside class="widget news-column">
+            <h3 style="font-size: 0.6rem; color: var(--secondary); letter-spacing: 3px; margin-bottom: 20px;">DATA_WATERFALL</h3>
+            <div style="flex:1; position:relative; overflow:hidden;">
+                <div class="waterfall-flow" id="news-flow"></div>
+            </div>
+        </aside>
+
+        <main class="widget goals-widget">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                <h3 style="font-size: 0.7rem; letter-spacing: 4px; color: var(--primary);">DIRECTIVES</h3>
+                <div style="display: flex; gap: 10px;">
+                    <span class="btn-action" style="background:transparent; border:1px solid var(--border); color:var(--accent); cursor:pointer;" onclick="setHorizon('daily')">DAILY</span>
+                    <span class="btn-action" style="background:transparent; border:1px solid var(--border); color:var(--accent); cursor:pointer;" onclick="setHorizon('weekly')">WEEKLY</span>
+                </div>
             </div>
 
-            <div class="card">
-                <h3><i class="fas fa-feather"></i> Quick Capture</h3>
-                <textarea class="custom-select" style="height: 100px; resize: none;" placeholder="Log a thought or learning point..."></textarea>
-                <button class="btn" style="background: var(--secondary); color: white;">SAVE TO KNOWLEDGE BASE</button>
+            <div id="goal-container" style="overflow-y: auto; flex: 1; padding-right: 8px;"></div>
+
+            <div class="input-bar">
+                <input type="text" id="goal-input" placeholder="Initiate task protocol...">
+                <button class="add-trigger" onclick="addGoal()">+</button>
             </div>
-        </div>
-    </main>
+        </main>
+
+        <aside class="system-column" style="display: flex; flex-direction: column; gap: var(--gap);">
+            <div class="widget" style="text-align: center;">
+                <h3 style="font-size: 0.6rem; color: var(--secondary);">FOCUS_TIMER</h3>
+                <div class="pomo-circle" id="pomo-timer">25:00</div>
+                <button class="btn-action" onclick="togglePomo()" style="width: 100%;" id="pomo-btn">ENGAGE</button>
+            </div>
+            <div class="widget">
+                <h3 style="font-size: 0.6rem; color: var(--accent); margin-bottom: 12px;">SYSTEM_LOAD</h3>
+                <div style="width: 100%; height: 4px; background: #000; border-radius: 2px; overflow: hidden;">
+                    <div style="width: 78%; height: 100%; background: var(--primary);"></div>
+                </div>
+                <p style="font-size: 0.55rem; margin-top: 10px; opacity: 0.4; font-family: 'JetBrains Mono';">MEMORY: OPTIMAL</p>
+            </div>
+        </aside>
+    </div>
 
     <script>
-        // --- Sidebar Logic ---
-        function toggleSidebar() {
-            document.body.classList.toggle('collapsed');
-        }
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        let shapes = [];
 
-        // --- Advanced Timer Logic ---
-        let timer;
-        let timeLeft = 1500;
-        let isRunning = false;
-
-        const timerDisplay = document.getElementById('timerDisplay');
-        const timerBtn = document.getElementById('timerBtn');
-        const timerType = document.getElementById('timerType');
-
-        timerType.addEventListener('change', (e) => {
-            timeLeft = parseInt(e.target.value);
-            updateDisplay();
-            stopTimer();
-        });
-
-        function updateDisplay() {
-            const mins = Math.floor(timeLeft / 60);
-            const secs = timeLeft % 60;
-            timerDisplay.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-        }
-
-        function handleTimer() {
-            if (isRunning) {
-                stopTimer();
-            } else {
-                startTimer();
+        function initBG() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            shapes = [];
+            for(let i=0; i<15; i++) {
+                shapes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 50 + 20,
+                    type: Math.floor(Math.random() * 3),
+                    speedX: (Math.random() - 0.5) * 0.15,
+                    speedY: (Math.random() - 0.5) * 0.15,
+                    rot: 0
+                });
             }
         }
 
-        function startTimer() {
-            isRunning = true;
-            timerBtn.textContent = "ABORT SESSION";
-            timerBtn.style.background = "#ff4757";
-            timer = setInterval(() => {
-                timeLeft--;
-                updateDisplay();
-                if (timeLeft <= 0) {
-                    stopTimer();
-                    alert("Focus session complete. System cooling down.");
-                }
-            }, 1000);
+        function drawBG() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            ctx.strokeStyle = 'rgba(129, 230, 217, 0.12)';
+            shapes.forEach(s => {
+                ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+                ctx.beginPath();
+                if(s.type === 0) ctx.rect(-s.size/2, -s.size/2, s.size, s.size);
+                else if(s.type === 1) { ctx.moveTo(0, -s.size/2); ctx.lineTo(s.size/2, s.size/2); ctx.lineTo(-s.size/2, s.size/2); ctx.closePath(); }
+                else { ctx.arc(0,0, s.size/2, 0, Math.PI*2); }
+                ctx.stroke(); ctx.restore();
+                s.x += s.speedX; s.y += s.speedY; s.rot += 0.002;
+                if(s.x < 0 || s.x > canvas.width) s.speedX *= -1;
+                if(s.y < 0 || s.y > canvas.height) s.speedY *= -1;
+            });
+            requestAnimationFrame(drawBG);
         }
 
-        function stopTimer() {
-            clearInterval(timer);
-            isRunning = false;
-            timerBtn.textContent = "INITIALIZE";
-            timerBtn.style.background = "var(--primary)";
+        const headlines = [
+            "Neural networks synchronized.", "Global productivity benchmarks hit.", 
+            "Encryption protocols upgraded to v4.0", "New horizon protocol initialized.",
+            "Weather patterns: Stable/Clear.", "Deep sleep metrics verified."
+        ];
+
+        function setupNews() {
+            const flow = document.getElementById('news-flow');
+            flow.innerHTML = [...headlines, ...headlines].map(h => `<div class="news-card">${h}</div>`).join('');
         }
 
-        // --- Initialization ---
-        document.getElementById('date').textContent = new Date().toLocaleDateString('en-US', { 
-            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
-        });
+        let currentHorizon = 'daily';
+        let goalsData = JSON.parse(localStorage.getItem('nexus_pro_v1')) || { daily:[], weekly:[] };
+        let userName = localStorage.getItem('nexus_user') || "OPERATOR_01";
 
-        // Service Worker Registration for PWA
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js').catch(err => console.log("SW Load Failed", err));
+        function renderGoals() {
+            const container = document.getElementById('goal-container');
+            container.innerHTML = '';
+            goalsData[currentHorizon].forEach((g, i) => {
+                const urlMatch = g.text.match(/https?:\/\/[^\s]+/);
+                const textOnly = urlMatch ? g.text.replace(urlMatch[0], '') : g.text;
+                container.innerHTML += `
+                    <div class="goal-row">
+                        <input type="checkbox" ${g.done?'checked':''} onchange="toggle(${i})" style="cursor: pointer; accent-color: var(--primary);">
+                        <div style="width: 15px;"></div>
+                        <div class="goal-text ${g.done?'done':''}">${textOnly}</div>
+                        ${urlMatch ? `<div class="link-buffer"></div><a href="${urlMatch[0]}" target="_blank" class="btn-action">VIEW</a>` : ''}
+                        <i class="fas fa-times" style="margin-left: 15px; opacity: 0.1; cursor: pointer;" onclick="remove(${i})"></i>
+                    </div>`;
+            });
         }
+
+        function addGoal() {
+            const inp = document.getElementById('goal-input');
+            if(!inp.value.trim()) return;
+            goalsData[currentHorizon].push({ text: inp.value, done: false });
+            inp.value = ''; save();
+        }
+
+        function toggle(i) { goalsData[currentHorizon][i].done = !goalsData[currentHorizon][i].done; save(); }
+        function remove(i) { goalsData[currentHorizon].splice(i, 1); save(); }
+        function setHorizon(h) { currentHorizon = h; renderGoals(); }
+        function save() { localStorage.setItem('nexus_pro_v1', JSON.stringify(goalsData)); renderGoals(); }
+
+        function updateClock() {
+            const n = new Date();
+            document.getElementById('main-clock').innerText = n.toTimeString().split(' ')[0];
+            document.getElementById('day-string').innerText = n.toLocaleString('en-us', {weekday:'long'}).toUpperCase();
+            document.getElementById('date-string').innerText = n.toLocaleString('en-us', {month:'long', day:'numeric', year:'numeric'}).toUpperCase();
+        }
+
+        let pTime = 1500, pOn = false, pInt;
+        function togglePomo() {
+            const btn = document.getElementById('pomo-btn');
+            if(pOn) { clearInterval(pInt); btn.innerText = "ENGAGE"; }
+            else { pInt = setInterval(() => { pTime--; updateP(); }, 1000); btn.innerText = "ABORT"; }
+            pOn = !pOn;
+        }
+        function updateP() {
+            const m = Math.floor(pTime/60), s = pTime%60;
+            document.getElementById('pomo-timer').innerText = `${m}:${s.toString().padStart(2,'0')}`;
+        }
+
+        function runTypewriter() {
+            const el = document.getElementById('typewriter');
+            let i = 0; const txt = "USER_LOGIN: " + userName.toUpperCase();
+            el.innerText = "";
+            function type() { if(i < txt.length) { el.innerText += txt.charAt(i++); setTimeout(type, 100); } }
+            type();
+        }
+
+        window.onload = () => {
+            initBG(); drawBG(); setupNews(); updateClock(); renderGoals();
+            setInterval(updateClock, 1000);
+            if(!localStorage.getItem('nexus_user')) {
+                const n = prompt("IDENTIFIER REQUIRED:");
+                if(n) localStorage.setItem('nexus_user', n);
+            }
+            runTypewriter();
+        };
+        window.onresize = initBG;
     </script>
 </body>
 </html>
